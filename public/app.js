@@ -222,6 +222,21 @@
       .join('');
   }
 
+  function renderSpecialExtrasHtml(extras, isHero = false) {
+    if (!Array.isArray(extras) || extras.length === 0) return '';
+    return `
+      <div class="spl-extras-box ${isHero ? 'mt-4' : 'mt-3'}">
+        <div class="spl-extras-label">
+          <span class="badge badge-secondary badge-xs font-bold">SPL</span>
+          <span>Extra in Special Mess</span>
+        </div>
+        <ul class="spl-extras-list">
+          ${extras.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
   function renderHero({ todayEntry, tomorrowEntry, windows, timing, now, sectionName }) {
     const todayIso = toIsoDate(now);
     const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -233,6 +248,7 @@
     let dateLine = '';
     let windowLine = '';
     let dishes = [];
+    let splExtras = [];
 
     if (todayEntry && timing.activeKey) {
       const key = timing.activeKey;
@@ -243,6 +259,7 @@
       dateLine = `Today · ${formatHumanDate(todayEntry.date || todayIso, todayEntry.dayName)}`;
       windowLine = `${format12h(w.start)} – ${format12h(w.end)}`;
       dishes = todayEntry.meals[key] || [];
+      splExtras = (todayEntry.specialExtras && todayEntry.specialExtras[key]) || [];
     } else if (todayEntry && timing.nextKey) {
       const key = timing.nextKey;
       const w = windows[key];
@@ -253,6 +270,7 @@
       dateLine = `Today · ${formatHumanDate(todayEntry.date || todayIso, todayEntry.dayName)}`;
       windowLine = `${format12h(w.start)} – ${format12h(w.end)}`;
       dishes = todayEntry.meals[key] || [];
+      splExtras = (todayEntry.specialExtras && todayEntry.specialExtras[key]) || [];
     } else if (tomorrowEntry && (tomorrowEntry.meals.breakfast || []).length > 0) {
       const w = windows.breakfast;
       mode = 'is-next';
@@ -261,6 +279,7 @@
       dateLine = formatHumanDate(tomorrowEntry.date || tomorrowIso, tomorrowEntry.dayName);
       windowLine = `${format12h(w.start)} – ${format12h(w.end)}`;
       dishes = tomorrowEntry.meals.breakfast || [];
+      splExtras = (tomorrowEntry.specialExtras && tomorrowEntry.specialExtras.breakfast) || [];
     } else if (todayEntry) {
       const w = windows.dinner;
       mode = 'is-past';
@@ -269,6 +288,7 @@
       dateLine = formatHumanDate(todayEntry.date || todayIso, todayEntry.dayName);
       windowLine = `Ended at ${format12h(w.end)}`;
       dishes = todayEntry.meals.dinner || [];
+      splExtras = (todayEntry.specialExtras && todayEntry.specialExtras.dinner) || [];
     } else {
       els.heroSection.classList.add('hidden');
       return;
@@ -290,6 +310,7 @@
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">${escapeHtml(title)}</h2>
         <p class="text-sm text-base-content/70 mt-1 mb-4">${escapeHtml(dateLine + sectionTag)}</p>
         ${dishesHtml}
+        ${renderSpecialExtrasHtml(splExtras, true)}
       </div>
     `;
   }
@@ -338,6 +359,7 @@
           }
         }
 
+        const splExtras = (todayEntry.specialExtras && todayEntry.specialExtras[mealKey]) || [];
         const listHtml =
           dishes.length > 0
             ? `<ul class="dish-list">${dishes.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`
@@ -353,6 +375,7 @@
               ${badgeHtml}
             </div>
             ${listHtml}
+            ${renderSpecialExtrasHtml(splExtras, false)}
           </article>
         `;
       })
@@ -366,6 +389,7 @@
       .map((mealKey) => {
         const w = windows[mealKey];
         const dishes = entry.meals[mealKey] || [];
+        const splExtras = (entry.specialExtras && entry.specialExtras[mealKey]) || [];
         const itemsHtml =
           dishes.length > 0
             ? `<ul class="dish-list">${dishes.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`
@@ -374,6 +398,7 @@
           <div class="day-meal-col">
             <h4>${escapeHtml(w.label)}</h4>
             ${itemsHtml}
+            ${renderSpecialExtrasHtml(splExtras, false)}
           </div>
         `;
       })

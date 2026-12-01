@@ -251,6 +251,46 @@
   background: color-mix(in oklab, var(--color-primary) 8%, var(--color-base-200));
 }
 
+.spl-extras-box {
+  padding: 10px 12px;
+  border-radius: 0.65rem;
+  border: 1px dashed color-mix(in oklab, var(--color-secondary) 45%, var(--color-base-300));
+  background: color-mix(in oklab, var(--color-secondary) 8%, var(--color-base-100));
+}
+
+.spl-extras-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.spl-extras-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spl-extras-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.spl-extras-list li::before {
+  content: "+";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
 @media (max-width: 680px) {
   .today-grid {
     grid-template-columns: 1fr;

@@ -42,16 +42,15 @@ Day,Breakfast,Lunch,Snacks,Dinner
 "Tue
 1, 15, 29","Onion Dosa (15), Masala Dosa (1, 29) - 2 Pcs Std Size",Carrot & Cucumber Salad,Aloo Samosa 1 Big Pc,Beetroot & Carrot Salad
 ,Pomegranate Fresh Juice without Sugar,Dahi Vada,Ginger Tea/Coffee/Milk,Pulka
-,,,,Brocolli Soup
+,,Makkan Peda,,Brocolli Soup
 `;
 
 test('parses real-world December multi-date + dual-section + instructions CSV', () => {
   const buf = Buffer.from(REAL_DEC_MENU_CSV, 'utf8');
   const parsed = parseMenuWorkbook(buf, { defaultYear: 2026, defaultMonth: 12 });
 
-  assert.equal(parsed.sections.length, 2);
+  assert.equal(parsed.sections.length, 1);
   assert.equal(parsed.sections[0].name, 'Veg / Non-Veg');
-  assert.equal(parsed.sections[1].name, 'Special');
 
   // Instructions extracted separately without leaking into meals
   assert.equal(parsed.instructions.length, 2);
@@ -80,11 +79,11 @@ test('parses real-world December multi-date + dual-section + instructions CSV', 
   assert.ok(dec1.meals.dinner.includes('Mushroom Biryani'));
   assert.ok(dec1.meals.dinner.includes('Dhaba Style Egg Bhurji (NV)'));
 
-  // Special section checks
-  const specialDec1 = parsed.sections[1].entries.find((e) => e.date === '2026-12-01');
-  assert.ok(specialDec1);
-  assert.ok(specialDec1.meals.breakfast.includes('Pomegranate Fresh Juice without Sugar'));
-  assert.ok(specialDec1.meals.dinner.includes('Brocolli Soup'));
+  // Special extras only include items not already in Veg / Non-Veg
+  assert.deepEqual(dec1.specialExtras.breakfast, ['Pomegranate Fresh Juice without Sugar']);
+  assert.deepEqual(dec1.specialExtras.lunch, ['Makkan Peda']);
+  assert.deepEqual(dec1.specialExtras.snacks, []);
+  assert.deepEqual(dec1.specialExtras.dinner, ['Brocolli Soup']);
 
   // Ensure instructions didn't leak into Saturday's meals
   const dec5 = regularEntries.find((e) => e.date === '2026-12-05');
@@ -157,14 +156,14 @@ test('merges SPL Veg and SPL Non-Veg into Special while keeping Veg / Non-Veg se
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   const parsed = parseMenuWorkbook(buf);
 
-  assert.equal(parsed.sections.length, 2);
+  assert.equal(parsed.sections.length, 1);
   assert.equal(parsed.sections[0].name, 'Veg / Non-Veg');
-  assert.equal(parsed.sections[1].name, 'Special');
 
-  const splDec1 = parsed.sections[1].entries.find((e) => e.date === '2026-12-01');
-  assert.ok(splDec1);
-  assert.deepEqual(splDec1.meals.breakfast, ['Fresh Juice', 'Omelette']);
-  assert.deepEqual(splDec1.meals.dinner, ['Tomato Soup', 'Chicken Soup']);
+  const dec1 = parsed.sections[0].entries.find((e) => e.date === '2026-12-01');
+  assert.ok(dec1);
+  assert.deepEqual(dec1.meals.breakfast, ['Poha']);
+  assert.deepEqual(dec1.specialExtras.breakfast, ['Fresh Juice', 'Omelette']);
+  assert.deepEqual(dec1.specialExtras.dinner, ['Tomato Soup', 'Chicken Soup']);
 });
 
 test('API upload enforces .env access code and persists parsed menu', async () => {
