@@ -50,7 +50,7 @@ test('parses real-world December multi-date + dual-section + instructions CSV', 
   const parsed = parseMenuWorkbook(buf, { defaultYear: 2026, defaultMonth: 12 });
 
   assert.equal(parsed.sections.length, 2);
-  assert.equal(parsed.sections[0].name, 'Veg & Non-Veg');
+  assert.equal(parsed.sections[0].name, 'Veg / Non-Veg');
   assert.equal(parsed.sections[1].name, 'Special');
 
   // Instructions extracted separately without leaking into meals
@@ -131,6 +131,40 @@ test('parses transposed Excel layout (days across columns, meals in rows)', () =
   const tue = parsed.entries.find((e) => e.dayName === 'Tuesday');
   assert.ok(tue);
   assert.deepEqual(tue.meals.dinner, ['Pulka', 'Dal Makhani']);
+});
+
+test('merges SPL Veg and SPL Non-Veg into Special while keeping Veg / Non-Veg separate', () => {
+  const wb = XLSX.utils.book_new();
+  const s1 = XLSX.utils.aoa_to_sheet([
+    ['VEG/NON-VEG'],
+    ['Day', 'Breakfast', 'Lunch', 'Snacks', 'Dinner'],
+    ['01-12-2026', 'Poha', 'Dal Rice', 'Tea', 'Roti, Egg Curry'],
+  ]);
+  const s2 = XLSX.utils.aoa_to_sheet([
+    ['SPL VEG'],
+    ['Day', 'Breakfast', 'Lunch', 'Snacks', 'Dinner'],
+    ['01-12-2026', 'Fresh Juice', 'Paneer Pulao', 'Samosa', 'Tomato Soup'],
+  ]);
+  const s3 = XLSX.utils.aoa_to_sheet([
+    ['SPL NON-VEG'],
+    ['Day', 'Breakfast', 'Lunch', 'Snacks', 'Dinner'],
+    ['01-12-2026', 'Omelette', 'Chicken Biryani', 'Cutlet', 'Chicken Soup'],
+  ]);
+  XLSX.utils.book_append_sheet(wb, s1, 'Regular');
+  XLSX.utils.book_append_sheet(wb, s2, 'SPL Veg');
+  XLSX.utils.book_append_sheet(wb, s3, 'SPL Non-Veg');
+
+  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  const parsed = parseMenuWorkbook(buf);
+
+  assert.equal(parsed.sections.length, 2);
+  assert.equal(parsed.sections[0].name, 'Veg / Non-Veg');
+  assert.equal(parsed.sections[1].name, 'Special');
+
+  const splDec1 = parsed.sections[1].entries.find((e) => e.date === '2026-12-01');
+  assert.ok(splDec1);
+  assert.deepEqual(splDec1.meals.breakfast, ['Fresh Juice', 'Omelette']);
+  assert.deepEqual(splDec1.meals.dinner, ['Tomato Soup', 'Chicken Soup']);
 });
 
 test('API upload enforces .env access code and persists parsed menu', async () => {
