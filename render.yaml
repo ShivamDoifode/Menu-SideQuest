@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: sidequest
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: UPLOAD_CODE
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: sidequest-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sidequest</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('mess-menu-theme');
+          if (saved === 'light' || saved === 'dark' || saved === 'forest') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-base-100 text-base-content antialiased">
+    <header class="sticky top-0 z-20 border-b border-base-300 bg-base-100/90 backdrop-blur-md">
+      <div class="container topbar-inner">
+        <div>
+          <h1 class="text-lg font-bold tracking-tight leading-tight">Sidequest</h1>
+          <p class="text-sm text-base-content/70 mt-0.5" id="live-clock">Loading time…</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- DaisyUI Theme Controller (Light / Dark / Forest) -->
+          <div class="join border border-base-300 bg-base-200/70 rounded-btn p-0.5" role="group" aria-label="Color theme">
+            <input
+              type="radio"
+              name="theme-radios"
+              value="light"
+              aria-label="Light"
+              class="theme-controller join-item btn btn-xs btn-ghost theme-pill"
+              checked
+            />
+            <input
+              type="radio"
+              name="theme-radios"
+              value="dark"
+              aria-label="Dark"
+              class="theme-controller join-item btn btn-xs btn-ghost theme-pill"
+            />
+            <input
+              type="radio"
+              name="theme-radios"
+              value="forest"
+              aria-label="Forest"
+              class="theme-controller join-item btn btn-xs btn-ghost theme-pill"
+            />
+          </div>
+
+          <button type="button" class="btn btn-sm btn-outline border-base-300" id="open-upload-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Upload Menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content flex-1" id="app-root">
+      <!-- Empty state -->
+      <section class="empty-state hidden" id="empty-state">
+        <div class="card bg-base-200/70 border border-base-300 shadow-xs text-center p-8 sm:p-10">
+          <h2 class="text-xl font-bold mb-2">No menu uploaded yet</h2>
+          <p class="text-base-content/70 max-w-md mx-auto mb-6">
+            Upload an Excel (<code>.xlsx</code>, <code>.xls</code>) or CSV file to automatically format the mess schedule and highlight whatever is serving right now.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" class="btn btn-neutral" id="empty-upload-btn">
+              Upload Mess Menu
+            </button>
+            <a href="/api/template" class="btn btn-ghost">Download Sample Excel</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Switcher (Veg & Non-Veg together vs Special separate) -->
+      <div class="flex justify-center hidden" id="section-tabs-wrap">
+        <div class="tabs tabs-box bg-base-200 border border-base-300 p-1" id="section-tabs" role="tablist" aria-label="Mess menu section"></div>
+      </div>
+
+      <!-- Active / Now / Next Hero -->
+      <section class="hero-section hidden" id="hero-section" aria-live="polite"></section>
+
+      <!-- Today's Menu (active/upcoming meal pinned on top) -->
+      <section class="section hidden" id="today-section">
+        <div class="section-header">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight" id="today-heading">Today's Menu</h2>
+            <p class="text-sm text-base-content/70 mt-0.5" id="today-subheading"></p>
+          </div>
+        </div>
+        <div class="today-grid" id="today-grid"></div>
+      </section>
+
+      <!-- Tomorrow's Menu (shown on home screen) -->
+      <section class="section hidden" id="tomorrow-section">
+        <div class="section-header">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight">Tomorrow's Menu</h2>
+            <p class="text-sm text-base-content/70 mt-0.5" id="tomorrow-subheading"></p>
+          </div>
+        </div>
+        <div id="tomorrow-card-wrap"></div>
+      </section>
+
+      <!-- View Full Menu Toggle -->
+      <div class="flex justify-center pt-1 hidden" id="full-menu-bar">
+        <button type="button" class="btn btn-outline border-base-300" id="toggle-full-menu-btn" aria-expanded="false">
+          View Full Menu
+        </button>
+      </div>
+
+      <!-- Full Menu Schedule (revealed only when "View Full Menu" is clicked) -->
+      <section class="section hidden" id="schedule-section">
+        <div class="section-header">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight" id="schedule-heading">Full Menu</h2>
+            <p class="text-sm text-base-content/70 mt-0.5" id="schedule-meta"></p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 meal-filter" role="group" aria-label="Filter by meal">
+            <button type="button" class="btn btn-xs rounded-full btn-neutral filter-chip active" data-meal="all">All Meals</button>
+            <button type="button" class="btn btn-xs rounded-full btn-ghost border border-base-300 filter-chip" data-meal="breakfast">Breakfast</button>
+            <button type="button" class="btn btn-xs rounded-full btn-ghost border border-base-300 filter-chip" data-meal="lunch">Lunch</button>
+            <button type="button" class="btn btn-xs rounded-full btn-ghost border border-base-300 filter-chip" data-meal="snacks">Snacks</button>
+            <button type="button" class="btn btn-xs rounded-full btn-ghost border border-base-300 filter-chip" data-meal="dinner">Dinner</button>
+          </div>
+        </div>
+        <div class="days-list" id="days-list"></div>
+
+        <div class="mt-4 hidden" id="past-wrap">
+          <button type="button" class="btn btn-sm btn-ghost mb-2" id="past-toggle-btn" aria-expanded="false">
+            Show previous days
+          </button>
+          <div class="days-list hidden" id="past-days-list"></div>
+        </div>
+      </section>
+
+      <!-- Mess Service Instructions (shown inside Full Menu if present) -->
+      <section class="section hidden" id="instructions-section">
+        <details class="collapse collapse-arrow bg-base-200/70 border border-base-300 rounded-box">
+          <summary class="collapse-title font-bold text-base">Mess Service Instructions</summary>
+          <div class="collapse-content">
+            <ul class="list-disc pl-5 space-y-1.5 text-sm text-base-content/80" id="instructions-list"></ul>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="border-t border-base-300 py-4 text-xs text-base-content/60">
+      <div class="container flex flex-wrap justify-between gap-2">
+        <span id="menu-updated-info">Ready</span>
+        <span>Times shown in your local timezone</span>
+      </div>
+    </footer>
+
+    <!-- Upload Modal (DaisyUI Modal) -->
+    <dialog class="modal" id="upload-modal">
+      <div class="modal-box bg-base-100 border border-base-300 max-w-md">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold" id="modal-title">Upload Mess Menu</h2>
+            <p class="text-sm text-base-content/70 mt-0.5">Enter the upload access code and choose an Excel or CSV sheet.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-circle btn-ghost" id="close-modal-btn" aria-label="Close modal">✕</button>
+        </div>
+
+        <form id="upload-form" class="flex flex-col gap-4" novalidate>
+          <div class="flex flex-col gap-1.5">
+            <label for="upload-code" class="text-sm font-semibold">Access Code</label>
+            <div class="join w-full">
+              <input
+                type="password"
+                id="upload-code"
+                name="code"
+                class="input input-bordered join-item w-full bg-base-100"
+                placeholder="Enter secret upload code"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="btn btn-outline border-base-300 join-item" id="toggle-code-btn" aria-label="Show access code">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="upload-file" class="text-sm font-semibold">Menu File (.xlsx, .xls, .csv)</label>
+            <label class="dropzone border-2 border-dashed border-base-300 bg-base-200/50 rounded-box p-6 text-center cursor-pointer transition-colors hover:border-base-content/50" id="dropzone" for="upload-file">
+              <input
+                type="file"
+                id="upload-file"
+                name="file"
+                accept=".xlsx,.xls,.csv"
+                required
+              />
+              <span class="block text-sm font-semibold" id="dropzone-title">Click to choose a file or drag &amp; drop</span>
+              <span class="block text-xs text-base-content/60 mt-1">Supports Veg &amp; Non-Veg + Special sections</span>
+            </label>
+          </div>
+
+          <div class="alert text-sm py-2.5 hidden" id="form-feedback" role="alert"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <a href="/api/template" class="link link-hover text-xs font-semibold text-base-content/70">Download sample Excel</a>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-ghost btn-sm" id="cancel-modal-btn">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm" id="submit-upload-btn">
+                Upload &amp; Format
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button type="button" id="modal-backdrop-close">close</button>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

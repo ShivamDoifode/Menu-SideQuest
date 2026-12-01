@@ -1,0 +1,262 @@
+[data-theme="light"] {
+  --color-base-100: #faf9f6;
+  --color-base-200: #ffffff;
+  --color-base-300: #e5e2dc;
+  --color-base-content: #1c1917;
+}
+
+.container {
+  width: 100%;
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.main-content {
+  padding-top: 14px;
+  padding-bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.theme-pill {
+  font-weight: 600;
+}
+
+.theme-pill:checked {
+  background-color: var(--color-neutral) !important;
+  color: var(--color-neutral-content) !important;
+}
+
+/* Hero Card */
+.hero-card {
+  background: var(--color-base-200);
+  border: 1.5px solid var(--color-base-300);
+  border-radius: 1rem;
+  padding: 24px;
+}
+
+.hero-card.is-now {
+  border-color: color-mix(in oklab, var(--color-success) 45%, var(--color-base-300));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-success) 10%, var(--color-base-200)) 0%,
+    var(--color-base-200) 120px
+  );
+}
+
+.hero-card.is-next {
+  border-color: color-mix(in oklab, var(--color-warning) 45%, var(--color-base-300));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-warning) 10%, var(--color-base-200)) 0%,
+    var(--color-base-200) 120px
+  );
+}
+
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.hero-dishes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 16px;
+}
+
+.hero-dishes li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 0.65rem;
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.hero-dishes li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  transform: translateY(-2px);
+}
+
+.hero-card.is-now .hero-dishes li::before {
+  background: var(--color-success);
+}
+
+.hero-card.is-next .hero-dishes li::before {
+  background: var(--color-warning);
+}
+
+/* Sections & Cards */
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.today-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.meal-card {
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+  border-radius: 0.9rem;
+  padding: 18px 20px;
+}
+
+.meal-card.is-active {
+  border-color: color-mix(in oklab, var(--color-success) 55%, var(--color-base-300));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-success) 35%, transparent);
+}
+
+.meal-card.is-next {
+  border-color: color-mix(in oklab, var(--color-warning) 55%, var(--color-base-300));
+}
+
+.meal-card.is-past {
+  opacity: 0.72;
+}
+
+.meal-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dish-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dish-list li {
+  position: relative;
+  padding-left: 15px;
+  font-size: 0.95rem;
+}
+
+.dish-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  opacity: 0.55;
+}
+
+.days-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.day-card {
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+  border-radius: 0.9rem;
+  padding: 18px 20px;
+}
+
+.day-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-base-300);
+}
+
+.day-meals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 18px;
+}
+
+.day-meal-col h4 {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.dropzone {
+  position: relative;
+  display: block;
+}
+
+.dropzone input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dropzone.drag-over {
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 8%, var(--color-base-200));
+}
+
+@media (max-width: 680px) {
+  .today-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-dishes {
+    grid-template-columns: 1fr;
+  }
+}
